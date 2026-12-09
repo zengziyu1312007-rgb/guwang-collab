@@ -96,7 +96,7 @@
       if (!url) { showMsg('err', '请先粘贴作品链接'); return; }
       msg.className = 'msg'; msg.style.display = 'none';
       var btn = document.querySelector('.parse-btn'); btn.textContent = '解析中...';
-      fetch('/api/parse', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url}) })
+      fetch('api/parse', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url}) })
         .then(function(r){ return r.json(); })
         .then(function(d){
           btn.textContent = '解析链接';
@@ -128,7 +128,7 @@
       var comments = document.getElementById('comments').value || 0;
       var shares = document.getElementById('shares').value || 0;
       if (!parsed.title && !author) { showMsg('err', '请先解析链接或手动填写标题/作者'); return; }
-      fetch('/api/submit', { method: 'POST', headers: {'Content-Type': 'application/json'},
+      fetch('api/submit', { method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ title: parsed.title||'', author: author, platform: parsed.platform||'', image: parsed.image||'', likes: likes, collects: collects, comments: comments, shares: shares }) })
         .then(function(r){ return r.json(); })
         .then(function(d){

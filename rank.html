@@ -249,7 +249,7 @@
     }
 
     // 先读后端真实数据，无数据时用示例
-    fetch('/api/works').then(function(r){ return r.json(); }).then(function(list){
+    fetch('api/works').then(function(r){ return r.json(); }).then(function(list){
       if (list && list.length) {
         works = list;
         var note = document.querySelector('.sample-note');
