@@ -2,7 +2,7 @@
 """蛊王切片作品榜后端：链接解析(自动抓封面/标题/平台) + 作品提交入库 + 排行榜读取"""
 import json, os, re, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import urlparse, quote
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.environ.get('DATA_FILE', os.path.join(BASE, 'data.json'))
@@ -26,11 +26,18 @@ def save_data(data):
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
+def encode_url(u):
+    """对含中文/非 ASCII 的路径与查询串做百分号编码，避免 urllib ascii 报错"""
+    p = urlparse(u)
+    path = quote(p.path, safe="/%")
+    query = quote(p.query, safe="=&%")
+    return p._replace(path=path, query=query).geturl()
+
 def parse_url(url):
     """请求链接，解析 og:image / og:title 等元信息"""
     ua = ('Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) '
           'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1')
-    req = urllib.request.Request(url, headers={'User-Agent': ua})
+    req = urllib.request.Request(encode_url(url), headers={'User-Agent': ua})
     try:
         with urllib.request.urlopen(req, timeout=12) as resp:
             html = resp.read().decode('utf-8', errors='ignore')
