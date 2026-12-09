@@ -72,11 +72,12 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body=b'', ctype='application/json'):
         self.send_response(code)
         self.send_header('Content-Type', ctype)
+        self.send_header('Cache-Control', 'no-cache')
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.end_headers()
-        if body:
+        if body and self.command != 'HEAD':
             self.wfile.write(body)
 
     def do_OPTIONS(self):
@@ -123,6 +124,9 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self._send(404, json.dumps({'error': 'not found'}).encode())
 
+    def do_HEAD(self):
+        self.do_GET()
+
     def do_GET(self):
         path = self.path.split('?')[0]
         if path == '/api/works':
@@ -142,7 +146,7 @@ class Handler(BaseHTTPRequestHandler):
         }
         with open(fp, 'rb') as f:
             body = f.read()
-        self._send(200, body, ctypes.get(ext, 'application/octet-stream'))
+        self._send(200, b'' if self.command == 'HEAD' else body, ctypes.get(ext, 'application/octet-stream'))
 
     def log_message(self, *a):
         pass
