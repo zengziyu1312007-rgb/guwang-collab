@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>蛊王资源链接平台</title>
-  <meta name="description" content="蛊王体系资源一站式入口：史官、方法论、张景南Agent分身商业版、切片矩阵分发。">
+  <title>蛊王合作 · 资源与记录平台</title>
+  <meta name="description" content="蛊王合作整体资源入口：史官记录、方法论、张景南Agent分身商业版、切片矩阵作品榜。">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* 资源平台补充样式 */
     .res-section { max-width: var(--maxw); margin: 0 auto; padding: 0 24px 24px; }
     .res-section__head { padding: 56px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
     .res-section__head h2 { font-size: 22px; margin-bottom: 6px; }
@@ -22,96 +21,121 @@
     .res-card__title { font-size: 16px; font-weight: 500; }
     .res-card__desc { font-size: 13px; color: var(--text-muted); flex: 1; }
     .res-card__link { font-size: 13px; color: var(--brand); }
+    .res-card--placeholder { border-style: dashed; }
     .res-card--placeholder .res-card__title,
     .res-card--placeholder .res-card__desc,
-    .res-card--placeholder .res-card__link { color: var(--text-muted); opacity: .7; }
-    .res-card--placeholder { border-style: dashed; }
-    .res-feature { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .res-feature .res-card { padding: 32px; }
-    .res-feature .res-card__title { font-size: 20px; }
-    .res-feature .res-card__desc { font-size: 15px; }
+    .res-card--placeholder .res-card__link { opacity: .7; }
+
+    /* 史官记录时间线 */
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before { content: ''; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--border); }
+    .tl-item { position: relative; padding: 0 0 24px 20px; }
+    .tl-item::before { content: ''; position: absolute; left: -21px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); border: 2px solid var(--bg); }
+    .tl-date { font-size: 12px; color: var(--brand); margin-bottom: 4px; }
+    .tl-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .tl-desc { font-size: 13px; color: var(--text-muted); }
+    .tl-author { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    /* 张景南 agent 特性卡 */
+    .agent-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    @media (max-width: 720px) { .agent-card { grid-template-columns: 1fr; } }
+    .agent-card h3 { font-size: 20px; margin-bottom: 12px; }
+    .agent-card .agent-desc { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .agent-abilities { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .agent-abilities li { font-size: 14px; padding-left: 18px; position: relative; }
+    .agent-abilities li::before { content: '◆'; position: absolute; left: 0; color: var(--brand); font-size: 10px; top: 5px; }
+    .agent-cta { margin-top: 20px; }
+    .sample-note { margin-top: 16px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
   </style>
 </head>
 <body>
 
   <header class="nav">
     <div class="nav__inner">
-      <a class="brand" href="platform.html">蛊王资源平台</a>
+      <a class="brand" href="platform.html">蛊王合作平台</a>
       <nav class="nav__links">
         <a href="#system">蛊王体系</a>
         <a href="#agent">张景南分身</a>
         <a href="#slice">切片矩阵</a>
-        <a href="index.html">中台展示</a>
+        <a href="rank.html">作品榜</a>
+        <a href="submit.html">提交</a>
       </nav>
-      <a class="btn btn--ghost" href="#contact">联系</a>
     </div>
   </header>
 
   <section class="hero" id="top">
     <div class="hero__inner">
-      <span class="tag">蛊王 · 资源链接平台</span>
-      <h1 class="hero__title">蛊王体系<br>资源一站式入口</h1>
+      <span class="tag">蛊王合作 · 资源与记录平台</span>
+      <h1 class="hero__title">蛊王合作整体<br>资源一站式入口</h1>
       <p class="hero__sub">
-        史官体系、方法论、张景南Agent分身商业版、切片矩阵分发 ——
-        蛊王体系下所有资源链接在此聚合。
+        史官记录、方法论、张景南Agent分身商业版、切片矩阵作品榜 ——
+        蛊王合作体系下所有资源与记录在此聚合。
       </p>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="#system">进入蛊王体系</a>
+        <a class="btn btn--primary" href="#system">蛊王体系</a>
         <a class="btn btn--ghost" href="#agent">张景南分身</a>
+        <a class="btn btn--ghost" href="rank.html">看作品榜</a>
       </div>
     </div>
   </section>
 
-  <!-- 蛊王体系：史官 + 方法论 -->
+  <!-- 蛊王体系：史官记录 + 方法论 -->
   <section id="system">
     <div class="res-section">
       <div class="res-section__head">
         <h2>蛊王体系</h2>
-        <p>蛊王品牌下的角色体系与方法论资源。</p>
+        <p>史官编年记录与方法论沉淀。</p>
       </div>
 
-      <!-- 史官 -->
-      <div class="res-sub">史官</div>
-      <div class="res-grid">
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">史官 · 待填</span>
-          <div class="res-card__title">史官名称占位</div>
-          <div class="res-card__desc">待补充：该史官的职责与入口链接。</div>
-          <div class="res-card__link">进入 →</div>
+      <!-- 史官记录 -->
+      <div class="res-sub">史官记录</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-date">2026-12-09</div>
+          <div class="tl-title">第一期切片挑战结束 · 单条作品榜上线</div>
+          <div class="tl-desc">第一期切片挑战赛数据确认，单条作品影响力排行榜正式上线，支持按点赞/收藏/评论/转发排序。</div>
+          <div class="tl-author">记录史官 · 小乙</div>
         </div>
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">史官 · 待填</span>
-          <div class="res-card__title">史官名称占位</div>
-          <div class="res-card__desc">待补充：该史官的职责与入口链接。</div>
-          <div class="res-card__link">进入 →</div>
+        <div class="tl-item">
+          <div class="tl-date">2026-12-04</div>
+          <div class="tl-title">第一期切片挑战赛开启</div>
+          <div class="tl-desc">蛊王矩阵第一期切片挑战赛启动，切片手提交作品链接，系统自动抓取封面、统计互动数据。</div>
+          <div class="tl-author">记录史官 · 张梁</div>
         </div>
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">史官 · 待填</span>
-          <div class="res-card__title">史官名称占位</div>
-          <div class="res-card__desc">待补充：该史官的职责与入口链接。</div>
-          <div class="res-card__link">进入 →</div>
+        <div class="tl-item">
+          <div class="tl-date">2026-11-28</div>
+          <div class="tl-title">蛊王矩阵IP合作正式启动</div>
+          <div class="tl-desc">确立蛊王矩阵IP切片分发合作模式：主IP出素材、切片手出账号劳力、平台出流量、按数据分佣。</div>
+          <div class="tl-author">记录史官 · 兑为泽</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">2026-11-20</div>
+          <div class="tl-title">张景南Agent分身商业版接入</div>
+          <div class="tl-desc">张景南AI分身商业版纳入蛊王体系，承担切片选题、内容审核、数据复盘等能力。</div>
+          <div class="tl-author">记录史官 · sunm</div>
         </div>
       </div>
+      <div class="sample-note">示例记录，待替换为真实史官编年内容。</div>
 
       <!-- 方法论 -->
-      <div class="res-sub" style="margin-top:32px">方法论</div>
+      <div class="res-sub" style="margin-top:36px">方法论</div>
       <div class="res-grid">
         <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">方法论 · 待填</span>
-          <div class="res-card__title">方法论文档占位</div>
-          <div class="res-card__desc">待补充：方法论名称与文档链接。</div>
+          <span class="res-card__tag">方法论 · 示例</span>
+          <div class="res-card__title">切片三原则</div>
+          <div class="res-card__desc">真实素材、完整语义、绑定真实功能。每条评论绑定一个真实功能与一条素材。</div>
           <div class="res-card__link">查看 →</div>
         </div>
         <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">方法论 · 待填</span>
-          <div class="res-card__title">方法论文档占位</div>
-          <div class="res-card__desc">待补充：方法论名称与文档链接。</div>
+          <span class="res-card__tag">方法论 · 示例</span>
+          <div class="res-card__title">影响力指数公式</div>
+          <div class="res-card__desc">点赞×0.1 + 收藏×0.2 + 评论×0.5 + 转发×1.0（暂定，可调整权重）。</div>
           <div class="res-card__link">查看 →</div>
         </div>
         <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">方法论 · 待填</span>
-          <div class="res-card__title">方法论文档占位</div>
-          <div class="res-card__desc">待补充：方法论名称与文档链接。</div>
+          <span class="res-card__tag">方法论 · 示例</span>
+          <div class="res-card__title">矩阵分发漏斗</div>
+          <div class="res-card__desc">引流入口→微动作筛选→身份绑定→私域沉淀→培训分发的五步拉新机制。</div>
           <div class="res-card__link">查看 →</div>
         </div>
       </div>
@@ -123,72 +147,69 @@
     <div class="res-section">
       <div class="res-section__head">
         <h2>张景南 · Agent 分身（商业版）</h2>
-        <p>张景南的AI Agent分身，商业版本入口。</p>
+        <p>蛊王体系内的AI分身，承担选题、审核、复盘等能力。</p>
       </div>
-      <div class="res-feature">
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">Agent分身 · 商业版 · 待填</span>
-          <div class="res-card__title">张景南 Agent 分身</div>
-          <div class="res-card__desc">
-            待补充：分身名称、能力简介、商业版入口链接（网页/小程序/API）。
+      <div class="agent-card">
+        <div>
+          <span class="res-card__tag">Agent分身 · 商业版</span>
+          <h3>张景南 AI 分身</h3>
+          <p class="agent-desc">
+            基于蛊王体系方法论训练的AI分身，服务于切片矩阵的日常运营。
+            商业版提供选题生成、内容审核、数据复盘与分佣结算辅助能力。
+          </p>
+          <div class="agent-cta">
+            <a class="btn btn--primary" href="#">进入商业版</a>
+            <a class="btn btn--ghost" href="#" style="margin-left:10px">能力文档</a>
           </div>
-          <div class="res-card__link">进入商业版 →</div>
+        </div>
+        <div>
+          <span class="res-card__tag">核心能力</span>
+          <ul class="agent-abilities" style="margin-top:12px">
+            <li>切片选题生成：按热点与矩阵调性推荐选题</li>
+            <li>内容审核：素材合规与品牌口径校验</li>
+            <li>数据复盘：自动汇总作品表现，输出优化建议</li>
+            <li>分佣辅助：按影响力指数核算各账号分佣</li>
+            <li>史官记录：自动归档体系事件，生成编年</li>
+          </ul>
         </div>
       </div>
+      <div class="sample-note">张景南分身的能力与入口为示例设计，待接入真实分身后替换链接与介绍。</div>
     </div>
   </section>
 
-  <!-- 切片矩阵分发 -->
+  <!-- 切片矩阵 -->
   <section id="slice">
     <div class="res-section">
       <div class="res-section__head">
-        <h2>切片矩阵分发</h2>
-        <p>蛊王切片矩阵中台：作品展示、切片手招募、数据统计。</p>
-      </div>
-      <div class="res-feature">
-        <a class="res-card" href="index.html">
-          <span class="res-card__tag">切片中台</span>
-          <div class="res-card__title">蛊王切片中台 →</div>
-          <div class="res-card__desc">作品矩阵展示、如何加入、联系管理、数据统计入口。</div>
-          <div class="res-card__link">进入中台 →</div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 更多资源 -->
-  <section id="more">
-    <div class="res-section">
-      <div class="res-section__head">
-        <h2>更多资源</h2>
-        <p>待扩充：其他蛊王体系资源链接。</p>
+        <h2>切片矩阵</h2>
+        <p>作品榜、提交入口、切片中台。</p>
       </div>
       <div class="res-grid">
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">待填</span>
-          <div class="res-card__title">资源占位</div>
-          <div class="res-card__desc">待补充资源名称与链接。</div>
+        <a class="res-card" href="rank.html">
+          <span class="res-card__tag">作品榜</span>
+          <div class="res-card__title">单条作品影响力榜</div>
+          <div class="res-card__desc">按影响力/点赞/收藏/评论/转发排序，支持平台筛选。</div>
           <div class="res-card__link">进入 →</div>
-        </div>
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">待填</span>
-          <div class="res-card__title">资源占位</div>
-          <div class="res-card__desc">待补充资源名称与链接。</div>
+        </a>
+        <a class="res-card" href="submit.html">
+          <span class="res-card__tag">提交入口</span>
+          <div class="res-card__title">提交作品上榜</div>
+          <div class="res-card__desc">粘贴链接自动抓封面/标题，手动填互动数据，自动算指数。</div>
           <div class="res-card__link">进入 →</div>
-        </div>
-        <div class="res-card res-card--placeholder">
-          <span class="res-card__tag">待填</span>
-          <div class="res-card__title">资源占位</div>
-          <div class="res-card__desc">待补充资源名称与链接。</div>
+        </a>
+        <a class="res-card" href="index.html">
+          <span class="res-card__tag">切片中台</span>
+          <div class="res-card__title">切片分发中台</div>
+          <div class="res-card__desc">作品矩阵展示、如何加入、联系管理。</div>
           <div class="res-card__link">进入 →</div>
-        </div>
+        </a>
       </div>
     </div>
   </section>
 
   <footer class="footer">
     <div class="footer__inner">
-      <span>蛊王资源链接平台</span>
+      <span>蛊王合作 · 资源与记录平台</span>
       <span id="year"></span>
     </div>
   </footer>
