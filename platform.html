@@ -38,6 +38,15 @@
 
     .sample-note { margin-top: 16px; padding: 10px 14px; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
 
+    /* 切片报名入口 */
+    .join-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--bg-card); border: 1px solid var(--brand); border-radius: var(--radius); padding: 24px 26px; margin-bottom: 16px; color: var(--text); text-decoration: none; transition: transform .15s; }
+    .join-card:hover { transform: translateY(-2px); }
+    .join-card__tag { font-size: 12px; color: var(--brand); }
+    .join-card__title { font-size: 18px; font-weight: 600; margin: 4px 0 8px; }
+    .join-card__steps { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); display: grid; gap: 4px; }
+    .join-card .btn { flex-shrink: 0; text-decoration: none; }
+    @media (max-width: 720px) { .join-card { flex-direction: column; align-items: flex-start; } }
+
     /* 入驻嘉宾 */
     .guest-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     @media (max-width: 720px) { .guest-grid { grid-template-columns: 1fr; } }
@@ -66,7 +75,7 @@
         <a href="#guests">入驻嘉宾</a>
         <a href="#slice">切片矩阵</a>
         <a href="rank.html">作品榜</a>
-        <a href="submit.html">提交</a>
+        <a href="https://82.156.11.12/guwang" target="_blank" rel="noopener noreferrer">提交</a>
       </nav>
     </div>
   </header>
@@ -258,8 +267,20 @@
     <div class="res-section">
       <div class="res-section__head">
         <h2>切片矩阵</h2>
-        <p>作品榜、提交入口、切片中台。</p>
+        <p>切片报名入口、作品榜与切片中台。</p>
       </div>
+
+      <a class="join-card" href="https://82.156.11.12/guwang" target="_blank" rel="noopener noreferrer">
+        <div>
+          <span class="join-card__tag">切片报名 · 加入切片群</span>
+          <div class="join-card__title">进入蛊王战场</div>
+          <ol class="join-card__steps">
+            <li>先进入蛊王战场看蛊门矩阵 IP 的优秀作品，点赞并在评论区留言“我也想加入蛊门”；想做的可以注册账号。</li>
+            <li>注册后联系管理（备注注册 ID），由管理拉进【切片群】，后续培训如何做切片并发放素材，零基础也可以参加。</li>
+          </ol>
+        </div>
+        <span class="btn btn--primary">前往注册 →</span>
+      </a>
       <div class="res-grid">
         <a class="res-card" href="rank.html">
           <span class="res-card__tag">作品榜</span>
@@ -267,11 +288,11 @@
           <div class="res-card__desc">按影响力/点赞/收藏/评论/转发排序，支持平台筛选。</div>
           <div class="res-card__link">进入 →</div>
         </a>
-        <a class="res-card" href="submit.html">
+        <a class="res-card" href="https://82.156.11.12/guwang" target="_blank" rel="noopener noreferrer">
           <span class="res-card__tag">提交入口</span>
-          <div class="res-card__title">提交作品上榜</div>
-          <div class="res-card__desc">粘贴链接自动抓封面/标题，手动填互动数据，自动算指数。</div>
-          <div class="res-card__link">进入 →</div>
+          <div class="res-card__title">在蛊王战场注册并提交</div>
+          <div class="res-card__desc">注册账号后由管理拉进切片群，按赛期提交作品、查看排行榜。</div>
+          <div class="res-card__link">前往 →</div>
         </a>
         <a class="res-card" href="index.html">
           <span class="res-card__tag">切片中台</span>
