@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单条作品榜 · 蛊王切片挑战</title>
+  <meta name="description" content="蛊王切片挑战赛单条作品影响力排行榜。">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 排行榜专用样式 */
+    .rank-wrap { max-width: 1080px; margin: 0 auto; padding: 24px 24px 64px; }
+
+    /* 顶部主tab */
+    .main-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+    .main-tabs button {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 15px; padding: 14px 0; cursor: pointer; position: relative;
+      font-family: inherit;
+    }
+    .main-tabs button.active { color: var(--brand); }
+    .main-tabs button.active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 2px; background: var(--brand);
+    }
+
+    /* 榜单标题 */
+    .board-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    .board-title { display: flex; align-items: center; gap: 10px; }
+    .board-title .trophy {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--brand-soft); border: 1px solid var(--brand);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--brand); font-size: 15px;
+    }
+    .board-title h1 { font-size: 22px; font-weight: 600; }
+    .board-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .season-select {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer;
+    }
+
+    /* 确认信息 */
+    .confirm-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* 排序维度 + 筛选 */
+    .filter-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .sort-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sort-tabs button {
+      background: none; border: 1px solid transparent; color: var(--text-muted);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .sort-tabs button:hover { color: var(--text); }
+    .sort-tabs button.active { color: var(--brand); border-color: var(--brand); }
+
+    /* 表格 */
+    .rank-table { width: 100%; border-collapse: collapse; }
+    .rank-table th {
+      text-align: left; font-size: 12px; color: var(--text-muted); font-weight: 400;
+      padding: 12px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .rank-table th.num, .rank-table td.num { text-align: right; }
+    .rank-table td { padding: 14px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .rank-table tr:hover td { background: var(--bg-soft); }
+    .rank-num {
+      display: inline-flex; width: 26px; height: 26px; align-items: center; justify-content: center;
+      border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--text-muted);
+      background: var(--bg-soft);
+    }
+    .rank-num.top { background: var(--brand); color: #fff; }
+    .work-cell { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+    .work-thumb {
+      width: 40px; height: 54px; border-radius: 6px; background: var(--bg-soft);
+      border: 1px solid var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: var(--text-muted); overflow: hidden;
+    }
+    .work-info h3 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .work-info p { font-size: 12px; color: var(--text-muted); }
+    .impact {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: var(--brand-soft); border: 1px solid var(--brand);
+      color: var(--brand); font-size: 14px; font-weight: 600;
+    }
+    .dash { color: var(--text-muted); }
+    .platform-tag { font-size: 11px; color: var(--text-muted); }
+
+    .sample-note {
+      margin-top: 24px; padding: 12px 16px; border: 1px dashed var(--border);
+      border-radius: 8px; font-size: 12px; color: var(--text-muted);
+    }
+    .empty-tab { padding: 60px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
+    @media (max-width: 720px) {
+      .rank-table th.hide-sm, .rank-table td.hide-sm { display: none; }
+      .work-cell { min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="platform.html">蛊王资源平台</a>
+      <nav class="nav__links">
+        <a href="platform.html">资源入口</a>
+        <a href="index.html">切片中台</a>
+        <a href="rank.html">作品榜</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="rank-wrap">
+
+    <!-- 主tab -->
+    <div class="main-tabs">
+      <button class="active" data-tab="work" onclick="switchTab('work')">单条影响力</button>
+      <button data-tab="creator" onclick="switchTab('creator')">创作者影响力</button>
+      <button data-tab="count" onclick="switchTab('count')">创作数量</button>
+    </div>
+
+    <!-- 单条作品榜 -->
+    <div id="tab-work">
+      <div class="board-head">
+        <div>
+          <div class="board-title">
+            <span class="trophy">★</span>
+            <h1>单条作品榜</h1>
+          </div>
+          <div class="board-meta">12月4日 21:08 至 12月9日 12:00 · 北京时间</div>
+        </div>
+        <select class="season-select">
+          <option>第一期切片挑战 · 已结束</option>
+        </select>
+      </div>
+
+      <div class="confirm-row">
+        <span>按最新确认数据排行</span>
+        <span>最近确认 12月9日 08:08</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="sort-tabs" id="sortTabs">
+          <button class="active" data-sort="impact" onclick="setSort('impact')">影响力指数</button>
+          <button data-sort="likes" onclick="setSort('likes')">点赞</button>
+          <button data-sort="collects" onclick="setSort('collects')">收藏</button>
+          <button data-sort="comments" onclick="setSort('comments')">评论</button>
+          <button data-sort="shares" onclick="setSort('shares')">转发</button>
+        </div>
+        <select class="season-select" id="platformFilter" onchange="renderTable()">
+          <option value="all">全部平台</option>
+          <option value="小红书">小红书</option>
+          <option value="抖音">抖音</option>
+        </select>
+      </div>
+
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>作品</th>
+            <th class="num">影响力指数</th>
+            <th class="num">点赞</th>
+            <th class="num">收藏</th>
+            <th class="num">评论</th>
+            <th class="num hide-sm">转发</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+
+      <div class="sample-note">
+        示例说明：第1条「销售要真诚的底层逻辑」为真实数据（取自你提供的截图），其余为示例占位数据。
+        影响力指数公式待定，当前数值仅为效果演示。接入真实数据源后此处自动替换。
+      </div>
+    </div>
+
+    <!-- 创作者影响力（占位） -->
+    <div id="tab-creator" class="empty-tab" style="display:none">
+      创作者影响力榜 · 待接入数据后上线
+    </div>
+    <!-- 创作数量（占位） -->
+    <div id="tab-count" class="empty-tab" style="display:none">
+      创作数量榜 · 待接入数据后上线
+    </div>
+
+  </div>
+
+  <script>
+    // 作品数据（第1条真实，其余示例）
+    var works = [
+      { title: "销售要真诚的底层逻辑", author: "小乙", platform: "小红书", impact: 108.92, likes: 211, collects: 161, comments: 6, shares: 0, real: true },
+      { title: "真诚是必杀技，底层逻辑是尊重对方时间", author: "张梁", platform: "小红书", impact: 96.40, likes: 178, collects: 132, comments: 9, shares: 3 },
+      { title: "三分钟讲透切片怎么做", author: "兑为泽", platform: "抖音", impact: 88.15, likes: 1560, collects: 240, comments: 38, shares: 45 },
+      { title: "零基础第一条切片就爆了", author: "sunm", platform: "抖音", impact: 85.30, likes: 1320, collects: 198, comments: 52, shares: 30 },
+      { title: "蛊王矩阵玩法拆解", author: "小乙", platform: "小红书", impact: 79.88, likes: 145, collects: 110, comments: 4, shares: 0 },
+      { title: "切片手的每日复盘", author: "张梁", platform: "小红书", impact: 72.10, likes: 98, collects: 76, comments: 7, shares: 1 },
+      { title: "素材二次创作三原则", author: "兑为泽", platform: "抖音", impact: 68.45, likes: 890, collects: 156, comments: 22, shares: 18 },
+      { title: "从0到1做切片账号", author: "sunm", platform: "抖音", impact: 61.20, likes: 760, collects: 120, comments: 15, shares: 12 }
+    ];
+
+    var currentSort = "impact";
+
+    function fmt(n) {
+      if (!n || n === 0) return '<span class="dash">—</span>';
+      return n >= 1000 ? (n / 1000).toFixed(1) + "k" : n;
+    }
+
+    function renderTable() {
+      var pf = document.getElementById("platformFilter").value;
+      var list = works.filter(function(w) { return pf === "all" || w.platform === pf; });
+      list.sort(function(a, b) { return b[currentSort] - a[currentSort]; });
+
+      var html = "";
+      list.forEach(function(w, i) {
+        var rankCls = i < 3 ? "rank-num top" : "rank-num";
+        var thumbText = w.title.length > 4 ? w.title.slice(0, 4) : w.title;
+        html += '<tr>'
+          + '<td><span class="' + rankCls + '">' + (i + 1) + '</span></td>'
+          + '<td><div class="work-cell">'
+          + '<div class="work-thumb">' + thumbText + '</div>'
+          + '<div class="work-info"><h3>' + w.title + (w.real ? '' : '') + '</h3>'
+          + '<p>' + w.author + ' · <span class="platform-tag">' + w.platform + '</span></p></div>'
+          + '</div></td>'
+          + '<td class="num"><span class="impact">' + w.impact.toFixed(2) + '</span></td>'
+          + '<td class="num">' + fmt(w.likes) + '</td>'
+          + '<td class="num">' + fmt(w.collects) + '</td>'
+          + '<td class="num">' + fmt(w.comments) + '</td>'
+          + '<td class="num hide-sm">' + fmt(w.shares) + '</td>'
+          + '</tr>';
+      });
+      document.getElementById("rankBody").innerHTML = html;
+    }
+
+    function setSort(key) {
+      currentSort = key;
+      var btns = document.querySelectorAll("#sortTabs button");
+      btns.forEach(function(b) { b.classList.toggle("active", b.dataset.sort === key); });
+      renderTable();
+    }
+
+    function switchTab(name) {
+      var tabs = ["work", "creator", "count"];
+      tabs.forEach(function(t) {
+        document.getElementById("tab-" + t).style.display = (t === name) ? "" : "none";
+      });
+      document.querySelectorAll(".main-tabs button").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
