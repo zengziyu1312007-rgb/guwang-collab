@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = os.path.join(BASE, 'data.json')
+DATA_FILE = os.environ.get('DATA_FILE', os.path.join(BASE, 'data.json'))
 
 # 影响力指数公式（暂定，待用户确认）
 # impact = 点赞*0.1 + 收藏*0.2 + 评论*0.5 + 转发*1.0
@@ -22,6 +22,7 @@ def load_data():
     return []
 
 def save_data(data):
+    os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
     with open(DATA_FILE, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -141,5 +142,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     PORT = int(os.environ.get('PORT', 3000))
-    print('serving on', PORT)
-    ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
+    HOST = os.environ.get('HOST', '127.0.0.1')
+    print('serving on', HOST, PORT)
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
