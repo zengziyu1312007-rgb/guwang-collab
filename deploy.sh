@@ -1,85 +1,72 @@
 #!/bin/bash
-# 蛊王平台一键部署脚本（后端部分）
-# 用法：在服务器上以 root 或 sudo 用户执行 bash deploy.sh
+# 蛊王平台后端部署脚本（在服务器上以 root 执行：bash deploy.sh）
+# 代码：https://github.com/zengziyu1312007-rgb/guwang-collab
+# 线上地址：https://peter-ai.cn/guwang/
+# 数据目录：/var/lib/guwang/data.json（与代码分离，git 更新不丢记录）
 set -e
 
-echo "=== 1. 备份 nginx 配置 ==="
-sudo cp -r /etc/nginx /etc/nginx.bak.$(date +%Y%m%d)
-echo "已备份到 /etc/nginx.bak.$(date +%Y%m%d)"
+APP_DIR=/var/www/guwang
+DATA_DIR=/var/lib/guwang
+PORT=8765
 
-echo ""
-echo "=== 2. 拉取蛊王代码 ==="
-sudo mkdir -p /var/www/guwang
-sudo chown $USER:$USER /var/www/guwang
-if [ -d /var/www/guwang/.git ]; then
-  cd /var/www/guwang && git pull
+echo "=== 1. 拉取代码 ==="
+if [ -d "$APP_DIR/.git" ]; then
+  git -C "$APP_DIR" pull
 else
-  git clone https://github.com/zengziyu1312007-rgb/guwang-collab.git /var/www/guwang
+  git clone https://github.com/zengziyu1312007-rgb/guwang-collab.git "$APP_DIR"
 fi
-echo "代码已就位 /var/www/guwang"
 
-echo ""
-echo "=== 3. 创建后端服务（开机自启） ==="
-sudo tee /etc/systemd/system/guwang.service > /dev/null <<'EOF'
+echo "=== 2. 准备数据目录 ==="
+mkdir -p "$DATA_DIR"
+chown www-data:www-data "$DATA_DIR"
+chmod 755 "$DATA_DIR"
+[ -f "$DATA_DIR/data.json" ] || printf "[]" > "$DATA_DIR/data.json"
+chown www-data:www-data "$DATA_DIR/data.json"
+chmod 644 "$DATA_DIR/data.json"
+
+echo "=== 3. 安装并启动 systemd 服务（开机自启） ==="
+cat > /etc/systemd/system/guwang.service <<'EOF'
 [Unit]
 Description=Guwang Platform Backend
 After=network.target
+
 [Service]
+Type=simple
 User=www-data
+Group=www-data
 WorkingDirectory=/var/www/guwang
 Environment=PORT=8765
+Environment=HOST=127.0.0.1
+Environment=DATA_FILE=/var/lib/guwang/data.json
 ExecStart=/usr/bin/python3 /var/www/guwang/app.py
 Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/guwang
+RestrictAddressFamilies=AF_INET AF_INET6
+
 [Install]
 WantedBy=multi-user.target
 EOF
-sudo chown -R www-data:www-data /var/www/guwang
-sudo systemctl daemon-reload
-sudo systemctl enable guwang
-sudo systemctl restart guwang
-echo "后端服务已启动"
 
-echo ""
-echo "=== 4. 验证后端在跑 ==="
-sleep 1
-if curl -s http://127.0.0.1:8765/api/works; then
-  echo ""
-  echo "后端OK，返回了数据"
+systemctl daemon-reload
+systemctl enable guwang
+systemctl restart guwang
+
+echo "=== 4. 验证后端 ==="
+sleep 1.5
+if curl -s "http://127.0.0.1:$PORT/api/works" >/dev/null; then
+  echo "后端 OK：127.0.0.1:$PORT"
 else
-  echo "后端可能没起来，查看日志：sudo journalctl -u guwang -n 20"
+  echo "后端未起来，查看日志：journalctl -u guwang -n 30"
   exit 1
 fi
 
+echo "=== 5. nginx 反代（已在 sites-available/peter-ai-https 配置） ==="
+echo "  location ^~ /guwang/ { proxy_pass http://127.0.0.1:8765/; ... }"
+echo "  首次部署若缺该段，补入后执行：nginx -t && systemctl reload nginx"
 echo ""
-echo "=== 5. 查找 peter-ai 的 nginx 配置文件 ==="
-CONF=$(sudo grep -rl "peter-ai" /etc/nginx/sites-available /etc/nginx/conf.d 2>/dev/null | head -1)
-if [ -n "$CONF" ]; then
-  echo "找到了：$CONF"
-  if sudo grep -q "location /guwang/" "$CONF"; then
-    echo "该文件已包含 /guwang/ 配置，无需重复添加"
-  else
-    echo "需要手动在该文件的 server { ... } 块内加入 location /guwang/（见下方说明）"
-  fi
-else
-  echo "没在 sites-available/conf.d 找到 peter-ai 配置，试试：sudo grep -rl peter-ai /etc/nginx/"
-  CONF="（未找到，需手动定位）"
-fi
-
-echo ""
-echo "========================================"
-echo "后端部署完成。还差最后一步：配 nginx 反代"
-echo "========================================"
-echo ""
-echo "编辑这个文件：sudo nano $CONF"
-echo "在 server { ... } 块里面加入："
-echo ""
-echo "    location /guwang/ {"
-echo "        proxy_pass http://127.0.0.1:8765/;"
-echo "        proxy_set_header Host \$host;"
-echo "        proxy_set_header X-Real-IP \$remote_addr;"
-echo "        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;"
-echo "    }"
-echo ""
-echo "保存后执行：sudo nginx -t && sudo systemctl reload nginx"
-echo ""
-echo "然后访问 https://peter-ai.cn/guwang/ 看排行榜"
+echo "完成：https://peter-ai.cn/guwang/"

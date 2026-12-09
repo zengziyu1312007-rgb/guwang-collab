@@ -12,7 +12,7 @@
 ├── index.html      # 切片分发中台展示页（作品矩阵/如何加入/联系管理）
 ├── app.py          # 后端服务：链接解析(og:image/meta) + 作品入库 + 排行榜读取
 ├── style.css       # 全站样式（深色品牌风，响应式）
-├── data.json       # 提交的作品数据（运行时生成）
+├── data.json       # 提交的作品数据（运行时生成；线上落在 /var/lib/guwang/data.json）
 └── README.md       # 本文件
 ```
 
@@ -58,7 +58,14 @@ python3 app.py
 
 ## 部署
 
-已通过 WorkBuddy sites 发布为 HTTP 服务。本地静态预览：
+线上地址：https://peter-ai.cn/guwang/
+
+- 后端：Python 标准库 `app.py`，systemd 服务 `guwang.service`，监听 `127.0.0.1:8765`，开机自启。
+- 数据：`/var/lib/guwang/data.json`（环境变量 `DATA_FILE` 指定，与代码目录分离，git 更新不丢记录）。
+- 反代：nginx 在 443 站点以 `location ^~ /guwang/` 代理到 `127.0.0.1:8765/`；80 端口 301 到 HTTPS。
+- 服务器部署：以 root 跑 `bash deploy.sh`（拉代码、建数据目录、起服务、自检）。
+
+本地静态预览：
 
 ```bash
 python3 -m http.server 8089
