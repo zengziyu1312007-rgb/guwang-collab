@@ -72,8 +72,9 @@
       width: 40px; height: 54px; border-radius: 6px; background: var(--bg-soft);
       border: 1px solid var(--border); flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: var(--text-muted); overflow: hidden;
+      font-size: 11px; color: var(--text-muted); overflow: hidden; object-fit: cover;
     }
+    .work-cell img.work-thumb { display: block; }
     .work-info h3 { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
     .work-info p { font-size: 12px; color: var(--text-muted); }
     .impact {
@@ -212,11 +213,11 @@
       var html = "";
       list.forEach(function(w, i) {
         var rankCls = i < 3 ? "rank-num top" : "rank-num";
-        var thumbText = w.title.length > 4 ? w.title.slice(0, 4) : w.title;
+        var thumbHtml = w.image ? '<img class="work-thumb" src="' + w.image + '" alt="">' : '<div class="work-thumb">' + (w.title.length > 4 ? w.title.slice(0, 4) : w.title) + '</div>';
         html += '<tr>'
           + '<td><span class="' + rankCls + '">' + (i + 1) + '</span></td>'
           + '<td><div class="work-cell">'
-          + '<div class="work-thumb">' + thumbText + '</div>'
+          + thumbHtml
           + '<div class="work-info"><h3>' + w.title + (w.real ? '' : '') + '</h3>'
           + '<p>' + w.author + ' · <span class="platform-tag">' + w.platform + '</span></p></div>'
           + '</div></td>'
@@ -247,7 +248,15 @@
       });
     }
 
-    renderTable();
+    // 先读后端真实数据，无数据时用示例
+    fetch('/api/works').then(function(r){ return r.json(); }).then(function(list){
+      if (list && list.length) {
+        works = list;
+        var note = document.querySelector('.sample-note');
+        if (note) note.style.display = 'none';
+      }
+      renderTable();
+    }).catch(function(){ renderTable(); });
   </script>
 </body>
 </html>

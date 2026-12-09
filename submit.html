@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提交作品 · 蛊王切片挑战</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .submit-wrap { max-width: 680px; margin: 0 auto; padding: 32px 24px 64px; }
+    .submit-wrap h1 { font-size: 22px; margin-bottom: 6px; }
+    .submit-wrap .sub { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .field input {
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 14px; border-radius: 8px; font-size: 14px; font-family: inherit;
+    }
+    .field input:focus { outline: none; border-color: var(--brand); }
+    .parse-row { display: flex; gap: 10px; }
+    .parse-row input { flex: 1; }
+    .parse-btn { white-space: nowrap; }
+    .preview { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 20px; display: none; }
+    .preview.show { display: flex; gap: 14px; align-items: flex-start; }
+    .preview img { width: 80px; height: 106px; object-fit: cover; border-radius: 6px; background: var(--bg-soft); flex-shrink: 0; }
+    .preview .noimg { width: 80px; height: 106px; border-radius: 6px; background: var(--bg-soft); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 11px; flex-shrink: 0; }
+    .preview .pinfo h3 { font-size: 15px; margin-bottom: 6px; }
+    .preview .pinfo p { font-size: 13px; color: var(--text-muted); }
+    .nums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .msg { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 13px; display: none; }
+    .msg.ok { display: block; background: rgba(200,70,47,.12); border: 1px solid var(--brand); color: var(--brand); }
+    .msg.err { display: block; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
+    .formula-note { margin-top: 24px; padding: 12px 16px; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="rank.html">蛊王作品榜</a>
+      <nav class="nav__links">
+        <a href="rank.html">排行榜</a>
+        <a href="submit.html">提交作品</a>
+        <a href="platform.html">资源平台</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="submit-wrap">
+    <h1>提交作品</h1>
+    <p class="sub">粘贴作品链接，自动抓取封面/标题/平台；互动数据手动填。</p>
+
+    <div class="field">
+      <label>作品链接（小红书 / 抖音）</label>
+      <div class="parse-row">
+        <input id="url" type="text" placeholder="粘贴作品链接，如 https://www.xiaohongshu.com/explore/...">
+        <button class="btn btn--primary parse-btn" onclick="doParse()">解析链接</button>
+      </div>
+    </div>
+
+    <div class="preview" id="preview">
+      <div class="noimg" id="noimg">无封面</div>
+      <img id="cover" src="" alt="" style="display:none">
+      <div class="pinfo">
+        <h3 id="pTitle"></h3>
+        <p>平台：<span id="pPlatform"></span></p>
+        <p id="pNote" style="margin-top:6px"></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>作者昵称</label>
+      <input id="author" type="text" placeholder="如 小乙">
+    </div>
+
+    <div class="nums">
+      <div class="field"><label>点赞</label><input id="likes" type="number" placeholder="0"></div>
+      <div class="field"><label>收藏</label><input id="collects" type="number" placeholder="0"></div>
+      <div class="field"><label>评论</label><input id="comments" type="number" placeholder="0"></div>
+      <div class="field"><label>转发</label><input id="shares" type="number" placeholder="0"></div>
+    </div>
+
+    <button class="btn btn--primary btn--lg" onclick="doSubmit()" style="width:100%">提交上榜</button>
+
+    <div class="msg" id="msg"></div>
+
+    <div class="formula-note">
+      影响力指数 = 点赞×0.1 + 收藏×0.2 + 评论×0.5 + 转发×1.0（暂定公式，提交时自动计算）。
+      封面/标题/平台由系统解析链接自动获取，无需手动上传。
+    </div>
+  </div>
+
+  <script>
+    var parsed = {};
+    function doParse() {
+      var url = document.getElementById('url').value.trim();
+      var msg = document.getElementById('msg');
+      if (!url) { showMsg('err', '请先粘贴作品链接'); return; }
+      msg.className = 'msg'; msg.style.display = 'none';
+      var btn = document.querySelector('.parse-btn'); btn.textContent = '解析中...';
+      fetch('/api/parse', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url}) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          btn.textContent = '解析链接';
+          if (!d.ok) {
+            showMsg('err', d.error || '解析失败，可手动填写下方信息');
+            return;
+          }
+          parsed = { title: d.title, image: d.image, platform: d.platform };
+          var pv = document.getElementById('preview');
+          pv.className = 'preview show';
+          document.getElementById('pTitle').textContent = d.title || '（未抓到标题，可手动改）';
+          document.getElementById('pPlatform').textContent = d.platform || '未知';
+          if (d.image) {
+            document.getElementById('cover').src = d.image; document.getElementById('cover').style.display = '';
+            document.getElementById('noimg').style.display = 'none';
+          } else {
+            document.getElementById('cover').style.display = 'none';
+            document.getElementById('noimg').style.display = '';
+            document.getElementById('pNote').textContent = '未抓到封面，上榜时用占位图。';
+          }
+          if (!d.title) showMsg('err', '部分信息未抓全，请手动补充作者和数据');
+        })
+        .catch(function(){ btn.textContent = '解析链接'; showMsg('err', '网络错误，请重试'); });
+    }
+    function doSubmit() {
+      var author = document.getElementById('author').value.trim();
+      var likes = document.getElementById('likes').value || 0;
+      var collects = document.getElementById('collects').value || 0;
+      var comments = document.getElementById('comments').value || 0;
+      var shares = document.getElementById('shares').value || 0;
+      if (!parsed.title && !author) { showMsg('err', '请先解析链接或手动填写标题/作者'); return; }
+      fetch('/api/submit', { method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ title: parsed.title||'', author: author, platform: parsed.platform||'', image: parsed.image||'', likes: likes, collects: collects, comments: comments, shares: shares }) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d.ok) {
+            showMsg('ok', '提交成功，影响力指数 ' + d.impact + '。前往排行榜查看。');
+            setTimeout(function(){ window.location.href = 'rank.html'; }, 1500);
+          } else { showMsg('err', '提交失败'); }
+        })
+        .catch(function(){ showMsg('err', '网络错误'); });
+    }
+    function showMsg(type, text) {
+      var m = document.getElementById('msg');
+      m.className = 'msg ' + type; m.textContent = text; m.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
